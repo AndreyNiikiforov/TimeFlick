@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeFlick — мессенджер будущего</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .login-screen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #0a0a0a, #1a1a2a);
+        }
+
+        .login-card {
+            background: rgba(30, 30, 40, 0.9);
+            border: 2px solid #00ffff;
+            border-radius: 40px;
+            padding: 50px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 0 50px #00ffff33;
+        }
+
+        .login-card h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid #00ffff;
+            border-radius: 30px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            border-radius: 30px;
+            color: black;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        .register-link {
+            color: #888;
+            cursor: pointer;
+        }
+
+        .register-link span {
+            color: #00ffff;
+        }
+
+        .main-screen {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .main-screen.active {
+            display: block;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30,30,40,0.5);
+            padding: 20px;
+            border-radius: 40px;
+            margin-bottom: 30px;
+            border: 1px solid #00ffff33;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .username {
+            padding: 10px 20px;
+            background: #00ffff1a;
+            border: 1px solid #00ffff;
+            border-radius: 30px;
+            color: #00ffff;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid #ff00ff;
+            border-radius: 30px;
+            color: #ff00ff;
+            cursor: pointer;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            background: #1a1a2a;
+            border: 2px solid #00ffff;
+            border-radius: 30px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .tab:hover {
+            background: #00ffff33;
+        }
+
+        .tab.active {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: black;
+        }
+
+        .content {
+            background: rgba(30,30,40,0.5);
+            border: 1px solid #00ffff33;
+            border-radius: 40px;
+            padding: 40px;
+            min-height: 400px;
+        }
+
+        .admin-panel {
+            background: #1a1a2a;
+            border: 2px solid #ff00ff;
+            border-radius: 40px;
+            padding: 30px;
+        }
+
+        .admin-title {
+            color: #ff00ff;
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #0a0a0a;
+            border: 1px solid #ff00ff;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            color: #ff00ff;
+            font-weight: bold;
+        }
+
+        .user-list {
+            background: #0a0a0a;
+            border: 1px solid #ff00ff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 10px;
+            border-bottom: 1px solid #ff00ff33;
+            color: white;
+        }
+
+        .admin-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 2px solid #ff00ff;
+            border-radius: 30px;
+            color: #ff00ff;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .support-chat {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            background: rgba(30,30,40,0.95);
+            border: 2px solid #00ffff;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 0 50px #00ffff33;
+            z-index: 1000;
+        }
+
+        .support-header {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: black;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .support-toggle {
+            background: rgba(0,0,0,0.2);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .support-body {
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+        }
+
+        .support-body.minimized {
+            height: 0;
+        }
+
+        .support-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .support-input {
+            display: flex;
+            padding: 10px;
+            gap: 10px;
+            border-top: 1px solid #00ffff33;
+        }
+
+        .support-input input {
+            flex: 1;
+            padding: 10px;
+            background: #0a0a0a;
+            border: 1px solid #00ffff;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .support-input button {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            border-radius: 20px;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .message.bot {
+            background: #00ffff1a;
+            border: 1px solid #00ffff;
+        }
+
+        .message.user {
+            background: #ff00ff1a;
+            border: 1px solid #ff00ff;
+            text-align: right;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a2a;
+            border: 2px solid #00ffff;
+            border-radius: 40px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: #00ffff;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        .modal-close {
+            padding: 10px 30px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            border-radius: 30px;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .url-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #1a1a2a;
+            border: 1px solid #00ffff;
+            border-radius: 30px;
+        }
+
+        .url-title {
+            color: #00ffff;
+            margin-bottom: 10px;
+        }
+
+        .url-link {
+            background: #0a0a0a;
+            padding: 15px;
+            border: 1px solid #ff00ff;
+            border-radius: 20px;
+            color: #00ffff;
+            font-family: monospace;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .news-item {
+            background: #1a1a2a;
+            border: 1px solid #00ffff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .news-title {
+            color: #00ffff;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .news-date {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle"></h2>
+            <p id="modalText"></p>
+            <button class="modal-close" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <!-- Экран входа -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <h1>TIMEFLICK</h1>
+            <div style="color: #888; margin-bottom: 30px;">мессенджер будущего</div>
+            
+            <input type="text" id="loginUsername" class="login-input" placeholder="Логин">
+            <input type="password" id="loginPassword" class="login-input" placeholder="Пароль">
+            
+            <button class="login-btn" onclick="login()">ВОЙТИ</button>
+            
+            <div class="register-link">
+                <span onclick="register()">Зарегистрироваться</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной экран -->
+    <div class="main-screen" id="mainScreen">
+        <div class="header">
+            <div class="logo">TIMEFLICK</div>
+            <div class="user-menu">
+                <span class="username" id="currentUser"></span>
+                <span class="logout-btn" onclick="logout()">Выйти</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('home', this)">🏠 Главная</button>
+            <button class="tab" onclick="switchTab('features', this)">✨ Фичи</button>
+            <button class="tab" onclick="switchTab('contacts', this)">👥 Контакты</button>
+            <button class="tab" onclick="switchTab('stats', this)">📊 Статистика</button>
+            <button class="tab" onclick="switchTab('news', this)">📰 Новости</button>
+            <button class="tab" id="adminTab" style="display: none;" onclick="switchTab('admin', this)">👑 Админка</button>
+        </div>
+
+        <div class="content" id="contentArea">
+            <!-- Главная -->
+            <div id="home">
+                <h1 style="font-size: 3rem; margin-bottom: 20px; background: linear-gradient(45deg, #00ffff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">TimeFlick</h1>
+                <p style="font-size: 1.2rem; color: #aaa; margin-bottom: 30px;">Где время течёт иначе</p>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+                    <button class="login-btn" style="width: auto; padding: 12px 25px;" onclick="showModal('О проекте', 'TimeFlick — мессенджер будущего. Релиз: 15 апреля 2026')">О проекте</button>
+                    <button class="login-btn" style="width: auto; padding: 12px 25px; background: transparent; border: 2px solid #00ffff; color: #00ffff;" onclick="window.open('https://vk.com/club235644196', '_blank')">VK сообщество</button>
+                </div>
+
+                <div style="background: #1a1a2a; border: 1px solid #00ffff; border-radius: 40px; padding: 30px;">
+                    <div style="text-align: center; color: #888; margin-bottom: 20px;">До релиза</div>
+                    <div style="display: flex; gap: 30px; justify-content: center;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 3rem; color: #00ffff;" id="days">0</div>
+                            <div style="color: #666;">дней</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 3rem; color: #00ffff;" id="hours">0</div>
+                            <div style="color: #666;">часов</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 3rem; color: #00ffff;" id="minutes">0</div>
+                            <div style="color: #666;">минут</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="url-box">
+                    <div class="url-title">🔗 Твоя ссылка на сайт:</div>
+                    <div class="url-link" onclick="copyUrl()">https://andreyniikiforov.github.io/TimeFlick</div>
+                </div>
+            </div>
+
+            <!-- Фичи -->
+            <div id="features" style="display: none;">
+                <h2 style="color: #00ffff; margin-bottom: 30px;">Все возможности</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                    <div class="feature-card" onclick="showModal('⚡ Мгновенно', 'Сообщения за доли секунды')">⚡ Мгновенно</div>
+                    <div class="feature-card" onclick="showModal('🔒 Приватно', 'Сквозное шифрование')">🔒 Приватно</div>
+                    <div class="feature-card" onclick="showModal('🎤 Голосовые', 'Голосовые сообщения')">🎤 Голосовые</div>
+                    <div class="feature-card" onclick="showModal('📱 Мобильные', 'iOS и Android')">📱 Мобильные</div>
+                </div>
+            </div>
+
+            <!-- Контакты -->
+            <div id="contacts" style="display: none;">
+                <h2 style="color: #00ffff; margin-bottom: 30px;">Контакты</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                    <div class="feature-card" onclick="window.open('https://vk.com/club235644196', '_blank')">📱 VK</div>
+                    <div class="feature-card" onclick="showModal('Email', 'Скоро')">📧 Email</div>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div id="stats" style="display: none;">
+                <h2 style="color: #00ffff; margin-bottom: 30px;">Статистика</h2>
+                <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statUsers">0</div>
+                        <div>пользователей</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statOnline">1</div>
+                        <div>онлайн</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Новости -->
+            <div id="news" style="display: none;">
+                <h2 style="color: #00ffff; margin-bottom: 20px;">Последние новости</h2>
+                <div id="newsContainer"></div>
+            </div>
+
+            <!-- Админка -->
+            <div id="admin" style="display: none;">
+                <div class="admin-panel">
+                    <h2 class="admin-title">👑 Панель владельца</h2>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #fff; margin-bottom: 15px;">Добавить новость</h3>
+                        <input type="text" id="newsTitleInput" class="login-input" placeholder="Заголовок">
+                        <textarea id="newsTextInput" class="login-input" style="height: 100px;" placeholder="Текст"></textarea>
+                        <button class="admin-btn" onclick="saveNews()">➕ Добавить</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="userCount">0</div>
+                            <div>пользователей</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="onlineCount">1</div>
+                            <div>онлайн</div>
+                        </div>
+                    </div>
+
+                    <h3 style="color: white; margin-bottom: 15px;">Пользователи</h3>
+                    <div class="user-list" id="userList"></div>
+
+                    <button class="admin-btn" onclick="addUser()">➕ Добавить пользователя</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Чат поддержки -->
+        <div class="support-chat">
+            <div class="support-header" onclick="toggleSupport()">
+                <span>🤖 Поддержка</span>
+                <button class="support-toggle" onclick="event.stopPropagation(); toggleSupport()">−</button>
+            </div>
+            <div class="support-body" id="supportBody">
+                <div class="support-messages" id="supportMessages"></div>
+                <div class="support-input">
+                    <input type="text" id="supportInput" placeholder="Введите вопрос...">
+                    <button onclick="sendSupportMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ДАННЫЕ ВЛАДЕЛЬЦА ====================
+        const OWNER = {
+            login: 'Andrey',
+            password: 'AndNik2809.'
+        };
+
+        let users = [];
+        let currentUser = null;
+        let supportMessages = [];
+        let news = [
+            { title: '🎉 Релиз TimeFlick', text: 'Первая версия TimeFlick выйдет 15 апреля 2026 года!', date: new Date().toLocaleDateString() }
+        ];
+
+        // Таймер
+        function updateTimer() {
+            const target = new Date('2026-04-15T00:00:00');
+            const now = new Date();
+            const diff = target - now;
+            
+            document.getElementById('days').innerHTML = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('hours').innerHTML = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            document.getElementById('minutes').innerHTML = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        }
+        updateTimer();
+        setInterval(updateTimer, 60000);
+
+        // Переключение табов
+        function switchTab(tabId, element) {
+            document.querySelectorAll('#contentArea > div').forEach(div => {
+                div.style.display = 'none';
+            });
+            
+            document.getElementById(tabId).style.display = 'block';
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            if (tabId === 'news') {
+                displayNews();
+            }
+        }
+
+        // Вход
+        function login() {
+            const login = document.getElementById('loginUsername').value;
+            const pass = document.getElementById('loginPassword').value;
+
+            if (login === OWNER.login && pass === OWNER.password) {
+                currentUser = { login: login, isOwner: true };
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').classList.add('active');
+                document.getElementById('currentUser').innerHTML = login;
+                document.getElementById('adminTab').style.display = 'inline-block';
+                updateAdminPanel();
+                showModal('👑 Добро пожаловать', 'Вы вошли как владелец');
+                return;
+            }
+
+            const user = users.find(u => u.login === login && u.pass === pass);
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').classList.add('active');
+                document.getElementById('currentUser').innerHTML = login;
+                showModal('Успешный вход', 'Привет, ' + login);
+            } else {
+                showModal('Ошибка', 'Неверный логин или пароль');
+            }
+        }
+
+        function register() {
+            const login = prompt('Придумайте логин:');
+            if (!login) return;
+            
+            const pass = prompt('Придумайте пароль:');
+            if (!pass) return;
+
+            if (users.some(u => u.login === login)) {
+                showModal('Ошибка', 'Пользователь уже существует');
+                return;
+            }
+
+            users.push({ login, pass });
+            showModal('Успешно', 'Регистрация пройдена, теперь войдите');
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainScreen').classList.remove('active');
+            document.getElementById('adminTab').style.display = 'none';
+        }
+
+        // Новости
+        function displayNews() {
+            const container = document.getElementById('newsContainer');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            news.forEach(item => {
+                container.innerHTML += `
+                    <div class="news-item">
+                        <div class="news-title">${item.title}</div>
+                        <div class="news-date">${item.date}</div>
+                        <div class="news-text">${item.text}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function saveNews() {
+            if (!currentUser?.isOwner) {
+                showModal('Ошибка', 'Только владелец может добавлять новости');
+                return;
+            }
+            
+            const title = document.getElementById('newsTitleInput').value;
+            const text = document.getElementById('newsTextInput').value;
+            
+            if (!title || !text) {
+                showModal('Ошибка', 'Заполните все поля');
+                return;
+            }
+            
+            news.unshift({
+                title: title,
+                text: text,
+                date: new Date().toLocaleDateString()
+            });
+            
+            document.getElementById('newsTitleInput').value = '';
+            document.getElementById('newsTextInput').value = '';
+            
+            displayNews();
+            showModal('✅ Успешно', 'Новость добавлена');
+        }
+
+        // Панель владельца
+        function updateAdminPanel() {
+            document.getElementById('userCount').innerHTML = users.length + 1;
+            
+            let list = document.getElementById('userList');
+            list.innerHTML = '';
+            
+            users.forEach(user => {
+                list.innerHTML += `<div class="user-item">${user.login}</div>`;
+            });
+            
+            list.innerHTML += `<div class="user-item">Andrey (владелец)</div>`;
+        }
+
+        function addUser() {
+            register();
+            setTimeout(updateAdminPanel, 100);
+        }
+
+        // Поддержка
+        function toggleSupport() {
+            const body = document.getElementById('supportBody');
+            const toggle = document.querySelector('.support-toggle');
+            
+            if (body.classList.contains('minimized')) {
+                body.classList.remove('minimized');
+                toggle.innerHTML = '−';
+            } else {
+                body.classList.add('minimized');
+                toggle.innerHTML = '+';
+            }
+        }
+
+        function sendSupportMessage() {
+            const input = document.getElementById('supportInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            supportMessages.push({ type: 'user', text: text });
+            
+            let botResponse = '';
+            if (text.includes('релиз') || text.includes('когда')) {
+                botResponse = 'Первый релиз состоится 15 апреля 2026 года!';
+            } else if (text.includes('основатель')) {
+                botResponse = 'Основатель TimeFlick — Андрей Никифоров';
+            } else {
+                botResponse = 'Чем ещё могу помочь?';
+            }
+            
+            supportMessages.push({ type: 'bot', text: botResponse });
+            
+            const container = document.getElementById('supportMessages');
+            container.innerHTML = '';
+            supportMessages.forEach(msg => {
+                container.innerHTML += `
+                    <div class="message ${msg.type}">${msg.text}</div>
+                `;
+            });
+            
+            input.value = '';
+        }
+
+        // Копирование ссылки
+        function copyUrl() {
+            const url = document.querySelector('.url-link').innerText;
+            navigator.clipboard.writeText(url).then(() => {
+                showModal('✅ Скопировано', 'Ссылка скопирована в буфер обмена!');
+            });
+        }
+
+        // Модальное окно
+        function showModal(title, text) {
+            document.getElementById('modalTitle').innerHTML = title;
+            document.getElementById('modalText').innerHTML = text;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Приветственное сообщение бота
+        supportMessages.push({ type: 'bot', text: 'Привет! Я бот поддержки. Чем могу помочь?' });
+        
+        displayNews();
+    </script>
+</body>
+</html>
